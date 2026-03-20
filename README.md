@@ -69,3 +69,33 @@ To rewind prvious messages press `Esc` twice and move to some point in time.
 
 `/compact` - compact current knowledge, maintaine it before moving to next task.
 `/clear` - start from scratch to start completely different, unrelated task.
+
+### Custom commands
+
+When in Claude Code we can use forward slash to list deafult commands. We can add custom command to automate often tasks.
+
+In `.claude/commands/` create `audit.md` file which will be the name of command. Just type whatever you want Claude to do, restart Claude Code and type `/audit` - basically shortcut to prompt.
+Commands can takes arguments via `$ARGUMENTS` variable, eg. `Write tests for: $ARGUMENTS`.
+
+### MCP servers with Claude Code
+
+We can add tools and capabilities by adding MCP server, eg. playwright for browser control.
+
+From terminal: `claude mcp add playwright npx @playwright/mcp@latest` where after the name of MCP is the command to start the process. Then we can open Claude and ask him to open browser at localhost:3000.
+
+Claude will ask for permission, to grant permanent permission we can go to `.claude/settings.local.json` and under `permissions.allow` add `mcp__playwright`.
+
+### Github integration
+
+To start integration with github type `/create-github-app` inside Claude Code and then install Claude app in Github. It will create a PR that allows Claude to:
+1) Be mentioned by `@claude` and have a job assigned,
+2) Review pull requests,
+
+To allow MCP in github actions we need to specify particular tools, not the entire MCP server, eg. `mcp__playwright__browser_click`.
+
+### Hooks
+
+Hooks are defined in `settings.json` or `settings.local.json` in Claude settings directories or by typing `/hooks` command.
+First level is when hook should be run then there is a matcher to the tool and then the actual command to run. Different matchers can be separated by `|`
+
+To block Claude from performing tool call simply return an error from the process in PreToolUse hook. In PostToolUse we can eg. ask Claude for some summary or run the formatter.
